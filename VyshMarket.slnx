@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/OrdersService/">
+    <Project Path="OrdersService/OrdersService.Models/OrdersService.Models.csproj" />
+    <Project Path="OrdersService/OrdersService.Host/OrdersService.Host.csproj" />
+    <Project Path="OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj" />
+    <Project Path="OrdersService/OrdersService.Presentation/OrdersService.Presentation.csproj" />
+    <Project Path="OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj" />
+  </Folder>
+  <Folder Name="/PaymentsService/">
+    <Project Path="PaymentsService/PaymentsService.Models/PaymentsService.Models.csproj" />
+    <Project Path="PaymentsService/PaymentsService.Host/PaymentsService.Host.csproj" />
+    <Project Path="PaymentsService/PaymentsService.Infrastructure/PaymentsService.Infrastructure.csproj" />
+    <Project Path="PaymentsService/PaymentsService.Presentation/PaymentsService.Presentation.csproj" />
+    <Project Path="PaymentsService/PaymentsService.UseCases/PaymentsService.UseCases.csproj" />
+  </Folder>
+</Solution>

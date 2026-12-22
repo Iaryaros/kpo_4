@@ -1,0 +1,17 @@
+@OrdersHost = http://localhost:5020
+@UserId = 00000000-0000-0000-0000-000000000001
+
+### Create order (asynchronously starts payment flow)
+POST {{OrdersHost}}/orders
+Content-Type: application/json
+
+{
+  "userId": "{{UserId}}",
+  "amount": 150.50
+}
+
+### List user orders
+GET {{OrdersHost}}/orders?userId={{UserId}}
+
+### Get order status
+GET {{OrdersHost}}/orders/00000000-0000-0000-0000-000000000001?userId={{UserId}}

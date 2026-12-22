@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "VyshMarket",
+    "_postman_id": "b7f3c2a1-0000-4a55-9d1e-vyshmarket00001",
+    "description": "ДЗ-4 КПО «ВышМаркет»: Orders + Payments, асинхронная оплата через Kafka.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Via Gateway (nginx)",
+      "item": [
+        {
+          "name": "Create account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_host}}/payments/accounts",
+              "host": [
+                "{{gateway_host}}"
+              ],
+              "path": [
+                "payments",
+                "accounts"
+              ]
+            },
+            "description": "Создание счёта (идемпотентно по user_id, повтор — 409).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Top up +1000",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_host}}/payments/topup",
+              "host": [
+                "{{gateway_host}}"
+              ],
+              "path": [
+                "payments",
+                "topup"
+              ]
+            },
+            "description": "Пополнение счёта.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"amount\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway_host}}/payments/balance?userId={{user_id}}",
+              "host": [
+                "{{gateway_host}}"
+              ],
+              "path": [
+                "payments",
+                "balance"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Баланс до/после сценария."
+          }
+        },
+        {
+          "name": "Create order 150.50",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_host}}/orders",
+              "host": [
+                "{{gateway_host}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Создание заказа — асинхронно запускает оплату (outbox -> Kafka -> Payments).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"amount\": 150.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway_host}}/orders?userId={{user_id}}",
+              "host": [
+                "{{gateway_host}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Список заказов со статусами (PendingPayment -> Paid)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders Service (direct)",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{orders_host}}/orders",
+              "host": [
+                "{{orders_host}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Прямой вызов Orders Service.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"amount\": 42.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orders_host}}/orders?userId={{user_id}}",
+              "host": [
+                "{{orders_host}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Get order by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orders_host}}/orders/{order_id}?userId={{user_id}}",
+              "host": [
+                "{{orders_host}}"
+              ],
+              "path": [
+                "orders",
+                "{order_id}"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": "Статус отдельного заказа."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments Service (direct)",
+      "item": [
+        {
+          "name": "Create account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{payments_host}}/payments/accounts",
+              "host": [
+                "{{payments_host}}"
+              ],
+              "path": [
+                "payments",
+                "accounts"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Top up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{payments_host}}/payments/topup",
+              "host": [
+                "{{payments_host}}"
+              ],
+              "path": [
+                "payments",
+                "topup"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{user_id}}\",\n  \"amount\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{payments_host}}/payments/balance?userId={{user_id}}",
+              "host": [
+                "{{payments_host}}"
+              ],
+              "path": [
+                "payments",
+                "balance"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway_host",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "orders_host",
+      "value": "http://localhost:5020"
+    },
+    {
+      "key": "payments_host",
+      "value": "http://localhost:5021"
+    },
+    {
+      "key": "user_id",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    }
+  ]
+}

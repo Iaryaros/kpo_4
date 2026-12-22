@@ -1,0 +1,22 @@
+@PaymentsHost = http://localhost:5021
+@UserId = 00000000-0000-0000-0000-000000000001
+
+### Create account
+POST {{PaymentsHost}}/payments/accounts
+Content-Type: application/json
+
+{
+  "userId": "{{UserId}}"
+}
+
+### Top up account
+POST {{PaymentsHost}}/payments/topup
+Content-Type: application/json
+
+{
+  "userId": "{{UserId}}",
+  "amount": 1000
+}
+
+### Get balance
+GET {{PaymentsHost}}/payments/balance?userId={{UserId}}
