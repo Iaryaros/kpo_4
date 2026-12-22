@@ -42,4 +42,4 @@ kafka-console-consumer (или Kafbat UI) показывает повторну�
 Каждый сервис — своя база Postgres (схемы orders, payments). Миграции EF Core генерируются локально (dotnet ef migrations add InitialCreate -p .../Infrastructure.csproj), применяются при старте контейнера MigrationRunner-ом. Таблицы: orders, outbox_messages (×2), accounts, transactions, processed_messages.
 
 Роль ИИ
-ИИ использовался для комментариев, ридми,, Dockerfile, docker-compose, Postman.
+ИИ использовался для комментариев, ридми,, Dockerfile, docker-compose, Postman, а также исправлении логических ошибок
